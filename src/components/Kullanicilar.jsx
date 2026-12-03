@@ -1,45 +1,61 @@
-import { useState, useEffect } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+
+async function kullanicilariGetir() {
+  const cevap = await fetch('https://jsonplaceholder.typicode.com/users')
+  if (!cevap.ok) {
+    throw new Error(`Sunucu hatası: ${cevap.status}`)
+  }
+  return cevap.json()
+}
+
+async function kullaniciEkle(yeni) {
+  const cevap = await fetch('https://jsonplaceholder.typicode.com/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(yeni),
+  })
+  if (!cevap.ok) throw new Error('Ekleme başarısız')
+  return cevap.json()
+}
 
 function Kullanicilar() {
-  const [kullanicilar, setKullanicilar] = useState([])
-  const [yukleniyor, setYukleniyor] = useState(true)
-  const [hata, setHata] = useState(null)
+  const queryClient = useQueryClient()
 
-  useEffect(() => {
-    let iptal = false
+  const { data, isPending, isError, error, refetch, isFetching } = useQuery({
+    queryKey: ['kullanicilar'],
+    queryFn: kullanicilariGetir,
+  })
 
-    async function veriCek() {
-      try {
-        setYukleniyor(true)
-        const cevap = await fetch('https://jsonplaceholder.typicode.com/users')
-        if (!cevap.ok) {
-          throw new Error(`Sunucu hatası: ${cevap.status}`)
-        }
-        const veri = await cevap.json()
-        if (!iptal) setKullanicilar(veri)
-      } catch (err) {
-        if (!iptal) setHata(err.message)
-      } finally {
-        if (!iptal) setYukleniyor(false)
-      }
-    }
+  const ekleMutation = useMutation({
+    mutationFn: kullaniciEkle,
+    onSuccess: (gelenVeri) => {
+      queryClient.setQueryData(['kullanicilar'], (eskiListe) => [
+        ...eskiListe,
+        { ...gelenVeri, id: Date.now() },
+      ])
+    },
+  })
 
-    veriCek()
-
-    return () => {
-      iptal = true
-    }
-  }, [])
-
-  if (yukleniyor) return <p>Yükleniyor...</p>
-  if (hata) return <p>Hata: {hata}</p>
+  if (isPending) return <p>Yükleniyor...</p>
+  if (isError) return <p>Hata: {error.message}</p>
 
   return (
-    <ul>
-      {kullanicilar.map((k) => (
-        <li key={k.id}>{k.name}</li>
-      ))}
-    </ul>
+    <div>
+      <button onClick={() => refetch()} disabled={isFetching}>
+        Yenile
+      </button>
+      <button
+        onClick={() => ekleMutation.mutate({ name: 'Test Kullanıcı' })}
+        disabled={ekleMutation.isPending}
+      >
+        Kullanıcı ekle
+      </button>
+      <ul>
+        {data.map((k) => (
+          <li key={k.id}>{k.name}</li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
