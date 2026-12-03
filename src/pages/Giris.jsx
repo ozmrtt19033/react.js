@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useKullaniciStore } from '../store/kullaniciStore'
 
 function Giris() {
   const navigate = useNavigate()
+  const girisYap = useKullaniciStore((s) => s.girisYap)
   const [kullaniciAdi, setKullaniciAdi] = useState('')
 
   function handleSubmit(e) {
     e.preventDefault()
     if (!kullaniciAdi.trim()) return
+    girisYap(kullaniciAdi.trim())
     navigate('/', { replace: true })
   }
 

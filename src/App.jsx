@@ -4,10 +4,29 @@ import UrunlerSayfasi from './pages/UrunlerSayfasi'
 import UrunDetay from './pages/UrunDetay'
 import Giris from './pages/Giris'
 import './App.css'
+import { useKullaniciStore } from './store/kullaniciStore'
+
+function Header() {
+  const kullaniciAdi = useKullaniciStore((s) => s.kullaniciAdi)
+  const cikisYap = useKullaniciStore((s) => s.cikisYap)
+  return (
+    <div>
+      {kullaniciAdi ? (
+        <>
+          <span>Merhaba, {kullaniciAdi}</span>
+          <button onClick={cikisYap}>Çıkış yap</button>
+        </>
+      ) : (
+        <span>Giriş yapılmadı</span>
+      )}
+    </div>
+  )
+}
 
 function App() {
   return (
     <>
+    <Header />
       <nav>
         <Link to="/">Ana sayfa</Link> | <Link to="/urunler">Ürünler</Link> |{' '}
         <Link to="/giris">Giriş</Link>
