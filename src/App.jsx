@@ -19,6 +19,7 @@ function Header() {
       ) : (
         <span>Giriş yapılmadı</span>
       )}
+      
     </div>
   )
 }
